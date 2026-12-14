@@ -5,7 +5,7 @@
 // ('homeassistant') and its spec below MUST stay identical to what the chart
 // rendered -- together they make the claim `homeassistant-homeassistant-0`, which is
 // how the StatefulSet adopts the existing volume instead of creating a new one.
-// The claim is deliberately not a rendered object (Argo never prunes it) and the
+// The claim is deliberately not a rendered object (Flux never prunes it) and the
 // retention policy below stops Kubernetes deleting it with the StatefulSet.
 local k = import 'k.libsonnet';
 
