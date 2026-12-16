@@ -36,12 +36,12 @@ local k = import 'k.libsonnet';
     + svc.spec.withType('ClusterIP'),
 
   // Relabeling rules applied to every scraped sample (ServiceMonitor `metricRelabelings`).
-  // Mix in more with `ha_metric_relabelings+:: [...]`, for example to drop metric families.
-  ha_metric_relabelings:: [],
+  // Mix in more with `metric_relabelings+:: [...]`, for example to drop metric families.
+  metric_relabelings:: [],
 
   // The ServiceMonitor endpoint for /api/prometheus.
-  ha_metrics_endpoint::
-    local relabelings = this.ha_metric_relabelings;
+  metrics_endpoint::
+    local relabelings = this.metric_relabelings;
     {
       port: 'http',
       path: '/api/prometheus',
@@ -58,7 +58,7 @@ local k = import 'k.libsonnet';
     kind: 'ServiceMonitor',
     metadata: { name: name, labels: labels },
     spec: {
-      endpoints: [this.ha_metrics_endpoint],
+      endpoints: [this.metrics_endpoint],
       selector: { matchLabels: selector },
     },
   },
