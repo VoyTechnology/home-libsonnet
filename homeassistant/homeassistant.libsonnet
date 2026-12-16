@@ -40,13 +40,15 @@ local k = import 'k.libsonnet';
   haMetricRelabelings:: [],
 
   // The ServiceMonitor endpoint for /api/prometheus.
-  haMetricsEndpoint:: {
-    port: 'http',
-    path: '/api/prometheus',
-    interval: cfg.metricsInterval,
-    [if cfg.metricsTokenSecret != null then 'bearerTokenSecret']: cfg.metricsTokenSecret,
-    [if std.length(this.haMetricRelabelings) > 0 then 'metricRelabelings']: this.haMetricRelabelings,
-  },
+  haMetricsEndpoint::
+    local relabelings = this.haMetricRelabelings;
+    {
+      port: 'http',
+      path: '/api/prometheus',
+      interval: cfg.metricsInterval,
+      [if cfg.metricsTokenSecret != null then 'bearerTokenSecret']: cfg.metricsTokenSecret,
+      [if std.length(relabelings) > 0 then 'metricRelabelings']: relabelings,
+    },
 
   // Scrapes Home Assistant's Prometheus integration (`prometheus:` in configuration.yaml)
   // at /api/prometheus. HA requires auth on every request, so set `metricsTokenSecret`
