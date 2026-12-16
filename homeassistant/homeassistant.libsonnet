@@ -35,6 +35,21 @@ local k = import 'k.libsonnet';
     + svc.metadata.withLabels(labels)
     + svc.spec.withType('ClusterIP'),
 
+  // Relabeling rules applied to every scraped sample (ServiceMonitor `metricRelabelings`).
+  // Mix in more with `metric_relabelings+:: [...]`, for example to drop metric families.
+  metric_relabelings:: [],
+
+  // The ServiceMonitor endpoint for /api/prometheus.
+  metrics_endpoint::
+    local relabelings = this.metric_relabelings;
+    {
+      port: 'http',
+      path: '/api/prometheus',
+      interval: cfg.metricsInterval,
+      [if cfg.metricsTokenSecret != null then 'bearerTokenSecret']: cfg.metricsTokenSecret,
+      [if std.length(relabelings) > 0 then 'metricRelabelings']: relabelings,
+    },
+
   // Scrapes Home Assistant's Prometheus integration (`prometheus:` in configuration.yaml)
   // at /api/prometheus. HA requires auth on every request, so set `metricsTokenSecret`
   // to a { name, key } secret holding a long-lived access token.
@@ -43,11 +58,7 @@ local k = import 'k.libsonnet';
     kind: 'ServiceMonitor',
     metadata: { name: name, labels: labels },
     spec: {
-      endpoints: [{
-        port: 'http',
-        path: '/api/prometheus',
-        interval: cfg.metricsInterval,
-      } + (if cfg.metricsTokenSecret != null then { bearerTokenSecret: cfg.metricsTokenSecret } else {})],
+      endpoints: [this.metrics_endpoint],
       selector: { matchLabels: selector },
     },
   },
