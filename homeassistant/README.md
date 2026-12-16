@@ -23,7 +23,19 @@ Use `_config+::` (not `_config::`) so the defaults are kept.
 
 Config lives flat under `_config` (see [config.libsonnet](config.libsonnet)). No Ingress or
 HTTPRoute is created: expose the `homeassistant` Service however you like. The
-ServiceMonitor is opt-in (`metricsEnabled`).
+ServiceMonitor is opt-in (`metricsEnabled`). To keep the series count down, mix in
+`metric_relabelings` (the endpoint's `metricRelabelings`), for example to drop whole metric
+families:
+
+```jsonnet
+homeassistant + {
+  metric_relabelings+:: [{
+    sourceLabels: ['__name__'],
+    regex: 'homeassistant_(entity_info|entity_available)',
+    action: 'drop',
+  }],
+}
+```
 
 ## Mixins
 
