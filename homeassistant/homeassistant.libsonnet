@@ -39,17 +39,18 @@ local k = import 'k.libsonnet';
   // Mix in more with `haMetricRelabelings+:: [...]`, for example to drop metric families.
   haMetricRelabelings:: [],
 
+  // The ServiceMonitor endpoint for /api/prometheus.
+  haMetricsEndpoint:: {
+    port: 'http',
+    path: '/api/prometheus',
+    interval: cfg.metricsInterval,
+    [if cfg.metricsTokenSecret != null then 'bearerTokenSecret']: cfg.metricsTokenSecret,
+    [if std.length(this.haMetricRelabelings) > 0 then 'metricRelabelings']: this.haMetricRelabelings,
+  },
+
   // Scrapes Home Assistant's Prometheus integration (`prometheus:` in configuration.yaml)
   // at /api/prometheus. HA requires auth on every request, so set `metricsTokenSecret`
   // to a { name, key } secret holding a long-lived access token.
-  haMetricsEndpoint:: {
-                        port: 'http',
-                        path: '/api/prometheus',
-                        interval: cfg.metricsInterval,
-                      }
-                      + (if cfg.metricsTokenSecret != null then { bearerTokenSecret: cfg.metricsTokenSecret } else {})
-                      + (if std.length(this.haMetricRelabelings) > 0 then { metricRelabelings: this.haMetricRelabelings } else {}),
-
   haServiceMonitor: if !cfg.metricsEnabled then {} else {
     apiVersion: 'monitoring.coreos.com/v1',
     kind: 'ServiceMonitor',
