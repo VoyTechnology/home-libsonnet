@@ -8,17 +8,19 @@ it is configured by mixing into hidden fields.
 local opencloud = import 'opencloud/main.libsonnet';
 
 opencloud {
-  _config+:: { url: 'https://cloud.example.com', hostPath: '/storage/cloud', nodeName: 'node' },
+  _config+:: { url: 'https://cloud.example.com' },
   opencloud_env+:: { OC_LOG_LEVEL: 'debug' },
-  pod_spec+:: { tolerations: [] },
+  opencloud_volumes+:: { data: { persistentVolumeClaim: { claimName: 'data' } } },
 }
 ```
 
 | Hidden field | What |
 | --- | --- |
 | `opencloud_env` | Environment as `NAME: value`; an object value is a `valueFrom`. Rendered sorted by name |
-| `volumes` | The `config` and `data` directories and their pod volumes (hostPath or emptyDir) |
+| `opencloud_volumes` | The `config` and `data` pod volumes, emptyDirs by default |
 | `opencloud_container` | The container, for anything else |
-| `pod_spec` | Pod spec without containers and volumes |
+
+The rendered objects are `deployment` and `service`; mix into them for pod-level settings. The Namespace is the
+consumer's.
 
 Options are in [config.libsonnet](config.libsonnet), images in [images.libsonnet](images.libsonnet).
