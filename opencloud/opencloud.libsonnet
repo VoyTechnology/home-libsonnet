@@ -6,13 +6,12 @@ local k = import 'k.libsonnet';
 // the hidden fields: `env`, `volumes`, `container`, or on `deployment`.
 {
   local cfg = $._config,
-  local name = cfg.name,
 
   // Selectors are immutable. Never change these.
-  local selector = { app: name },
+  local selector = { app: 'opencloud' },
   local labels = selector {
     'app.kubernetes.io/name': 'opencloud',
-    'app.kubernetes.io/instance': name,
+    'app.kubernetes.io/instance': 'opencloud',
     'app.kubernetes.io/managed-by': 'Tanka',
   },
   // The labels and namespace for an object of the type `t`, e.g. `k.apps.v1.deployment`.
@@ -58,7 +57,7 @@ local k = import 'k.libsonnet';
 
   deployment:
     local d = k.apps.v1.deployment;
-    d.new(name, cfg.replicas, [$.container])
+    d.new('opencloud', 1, [$.container])
     + meta(d)
     // new() would add a `name` label; the selector is immutable and must stay as it was.
     + d.spec.selector.withMatchLabels(selector)
@@ -72,7 +71,7 @@ local k = import 'k.libsonnet';
   service:
     local port = k.core.v1.servicePort;
     local p = port.withName('http') + port.withPort($.port) + port.withTargetPort($.port);
-    k.core.v1.service.new(name, selector, [p + port.withProtocol('TCP')])
+    k.core.v1.service.new('opencloud', selector, [p + port.withProtocol('TCP')])
     + meta(k.core.v1.service)
     + k.core.v1.service.spec.withType('ClusterIP'),
 }
