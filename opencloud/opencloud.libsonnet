@@ -9,6 +9,8 @@ local k = import 'k.libsonnet';
   local cfg = $._config,
 
   opencloud: {
+    local oc = self,
+
     // Selectors are immutable. Never change these.
     local selector = { app: 'opencloud' },
     local labels = selector {
@@ -37,7 +39,7 @@ local k = import 'k.libsonnet';
       OC_URL: 'https://' + cfg.host,
       // TLS ends at the gateway.
       PROXY_TLS: false,
-      PROXY_HTTP_ADDR: '0.0.0.0:%d' % self.port,
+      PROXY_HTTP_ADDR: '0.0.0.0:%d' % oc.port,
       OC_INSECURE: false,
     },
 
@@ -55,8 +57,8 @@ local k = import 'k.libsonnet';
       // `init` writes opencloud.yaml with the generated secrets and fails once it exists; that is
       // expected.
       command: ['/bin/sh', '-c', 'opencloud init || true; exec opencloud server'],
-      env: self.env_list(self.env),
-      ports: [{ name: 'http', containerPort: self.port }],
+      env: oc.env_list(oc.env),
+      ports: [{ name: 'http', containerPort: oc.port }],
       volumeMounts: [
         { name: 'config', mountPath: '/etc/opencloud' },
         { name: 'data', mountPath: '/var/lib/opencloud' },
@@ -70,7 +72,7 @@ local k = import 'k.libsonnet';
 
     deployment:
       local d = k.apps.v1.deployment;
-      d.new('opencloud', 1, [self.container])
+      d.new('opencloud', 1, [oc.container])
       + meta(d)
       // new() would add a `name` label; the selector is immutable and must stay as it was.
       + d.spec.selector.withMatchLabels(selector)
@@ -80,16 +82,16 @@ local k = import 'k.libsonnet';
       // The data is in one place, so never run two pods at once.
       + d.spec.strategy.withType('Recreate')
       + d.spec.template.spec.withVolumes([
-        { name: n } + self.volumes[n]
-        for n in std.objectFields(self.volumes)
+        { name: n } + oc.volumes[n]
+        for n in std.objectFields(oc.volumes)
       ]),
 
     service:
       local port = k.core.v1.servicePort;
       local http =
         port.withName('http')
-        + port.withPort(self.port)
-        + port.withTargetPort(self.port)
+        + port.withPort(oc.port)
+        + port.withTargetPort(oc.port)
         + port.withProtocol('TCP');
       k.core.v1.service.new('opencloud', selector, [http])
       + meta(k.core.v1.service)
