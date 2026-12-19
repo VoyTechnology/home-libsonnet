@@ -33,7 +33,7 @@ local k = import 'k.libsonnet';
 
   // Environment of OpenCloud. Add to it with `env+:: { OC_LOG_LEVEL: 'debug' }`.
   env:: {
-    OC_URL: cfg.url,
+    OC_URL: 'https://' + cfg.host,
     // TLS ends at the gateway.
     PROXY_TLS: false,
     PROXY_HTTP_ADDR: '0.0.0.0:%d' % $.port,

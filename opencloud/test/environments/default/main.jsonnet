@@ -1,6 +1,6 @@
 // Overrides: an env var, a replaced volume and a container mixin.
 local m = (import '../../../main.libsonnet') {
-  _config+:: { namespace: 'cloud', url: 'https://cloud.example.com' },
+  _config+:: { namespace: 'cloud', host: 'cloud.example.com' },
   env+:: { OC_LOG_LEVEL: 'debug' },
   volumes+:: { data: { persistentVolumeClaim: { claimName: 'data' } } },
   container+:: { volumeMounts+: [{ name: 'extra', mountPath: '/extra' }] },

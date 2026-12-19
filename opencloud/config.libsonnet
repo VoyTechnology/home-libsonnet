@@ -2,7 +2,7 @@
   _config+:: {
     namespace: 'opencloud',
 
-    // The public URL of the instance, without a trailing slash, e.g. https://cloud.example.com.
-    url: 'https://cloud.example.com',
+    // The host the instance is served on, e.g. cloud.example.com. It is always reached over HTTPS.
+    host: 'cloud.example.com',
   },
 }

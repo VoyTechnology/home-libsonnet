@@ -8,7 +8,7 @@ it is configured by mixing into hidden fields.
 local opencloud = import 'opencloud/main.libsonnet';
 
 opencloud {
-  _config+:: { url: 'https://cloud.example.com' },
+  _config+:: { host: 'cloud.example.com' },
   env+:: { OC_LOG_LEVEL: 'debug' },
   volumes+:: { data: { persistentVolumeClaim: { claimName: 'data' } } },
 }
