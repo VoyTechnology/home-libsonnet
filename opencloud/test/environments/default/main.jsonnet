@@ -1,9 +1,9 @@
 // Overrides: an env var, a replaced volume and a container mixin.
 local m = (import '../../../main.libsonnet') {
   _config+:: { namespace: 'cloud', url: 'https://cloud.example.com' },
-  opencloud_env+:: { OC_LOG_LEVEL: 'debug' },
-  opencloud_volumes+:: { data: { persistentVolumeClaim: { claimName: 'data' } } },
-  opencloud_container+:: { volumeMounts+: [{ name: 'extra', mountPath: '/extra' }] },
+  env+:: { OC_LOG_LEVEL: 'debug' },
+  volumes+:: { data: { persistentVolumeClaim: { claimName: 'data' } } },
+  container+:: { volumeMounts+: [{ name: 'extra', mountPath: '/extra' }] },
 };
 
 local pod = m.deployment.spec.template.spec;
